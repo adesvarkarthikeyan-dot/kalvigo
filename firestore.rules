@@ -1,0 +1,132 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 0. Default Deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helpers
+    function isSignedIn() { return request.auth != null; }
+    function isValidId(id) { return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$'); }
+    function isOwner(data) { return isSignedIn() && data.userId == request.auth.uid; }
+    function incoming() { return request.resource.data; }
+    function existing() { return resource.data; }
+
+    // Task Validation
+    function isValidTask(data) {
+      return data.title is string && data.title.size() > 0 && data.title.size() < 256 &&
+             data.status in ['todo', 'in-progress', 'done'] &&
+             data.userId == request.auth.uid &&
+             data.createdAt is timestamp &&
+             data.updatedAt is timestamp &&
+             (!('description' in data) || data.description is string) &&
+             (!('dueDate' in data) || data.dueDate == null || data.dueDate is string);
+    }
+
+    match /tasks/{taskId} {
+      allow get: if isOwner(existing());
+      allow list: if isSignedIn() && existing().userId == request.auth.uid;
+      allow create: if isSignedIn() && isValidTask(incoming()) && isValidId(taskId) && incoming().createdAt == request.time;
+      allow update: if isOwner(existing()) && isValidTask(incoming()) && 
+                    incoming().userId == existing().userId &&
+                    incoming().createdAt == existing().createdAt &&
+                    incoming().updatedAt == request.time &&
+                    incoming().diff(existing()).affectedKeys().hasOnly(['title', 'description', 'status', 'dueDate', 'updatedAt']);
+      allow delete: if isOwner(existing());
+    }
+
+    // Note Validation
+    function isValidNote(data) {
+      return data.title is string && data.title.size() > 0 &&
+             data.content is string &&
+             data.userId == request.auth.uid &&
+             data.createdAt is timestamp &&
+             data.updatedAt is timestamp &&
+             (!('summary' in data) || data.summary is string);
+    }
+
+    match /notes/{noteId} {
+      allow get: if isOwner(existing());
+      allow list: if isSignedIn() && existing().userId == request.auth.uid;
+      allow create: if isSignedIn() && isValidNote(incoming()) && isValidId(noteId) && incoming().createdAt == request.time;
+      allow update: if isOwner(existing()) && isValidNote(incoming()) &&
+                    incoming().userId == existing().userId &&
+                    incoming().createdAt == existing().createdAt &&
+                    incoming().updatedAt == request.time &&
+                    incoming().diff(existing()).affectedKeys().hasOnly(['title', 'content', 'summary', 'updatedAt']);
+      allow delete: if isOwner(existing());
+    }
+
+    // Library Item Validation
+    function isValidLibraryItem(data) {
+      return data.name is string && data.name.size() > 0 && data.name.size() <= 256 &&
+             data.type is string && data.type.size() <= 128 &&
+             data.size is number &&
+             data.category is string && data.category.size() <= 64 &&
+             data.userId == request.auth.uid &&
+             data.createdAt is timestamp &&
+             (!('content' in data) || data.content is string);
+    }
+
+    match /library/{itemId} {
+      allow get: if isOwner(existing());
+      allow list: if isSignedIn() && existing().userId == request.auth.uid;
+      allow create: if isSignedIn() && isValidLibraryItem(incoming()) && isValidId(itemId) && incoming().createdAt == request.time;
+      allow delete: if isOwner(existing());
+    }
+
+    // Quiz Attempt Validation
+    function isValidQuizAttempt(data) {
+      return data.quizTitle is string && data.quizTitle.size() > 0 && data.quizTitle.size() <= 512 &&
+             data.score is number &&
+             data.total is number &&
+             data.difficulty is string && data.difficulty.size() <= 64 &&
+             data.type is string && data.type.size() <= 256 &&
+             data.studentName is string && data.studentName.size() <= 256 &&
+             data.userId == request.auth.uid &&
+             data.createdAt is timestamp &&
+             (!('examinerName' in data) || data.examinerName is string) &&
+             (!('courseName' in data) || data.courseName is string) &&
+             (!('instructions' in data) || data.instructions is string) &&
+             (!('timeLimit' in data) || data.timeLimit is number) &&
+             (!('timeElapsed' in data) || data.timeElapsed is number) &&
+             (!('userAnswers' in data) || data.userAnswers is string) &&
+             (!('gradingResults' in data) || data.gradingResults is string) &&
+             (!('studySheet' in data) || data.studySheet == null || data.studySheet is string) &&
+             (!('questionsSerialized' in data) || data.questionsSerialized is string);
+    }
+
+    match /quiz_attempts/{attemptId} {
+      allow get: if isOwner(existing());
+      allow list: if isSignedIn() && existing().userId == request.auth.uid;
+      allow create: if isSignedIn() && isValidQuizAttempt(incoming()) && isValidId(attemptId) && incoming().createdAt == request.time;
+      allow delete: if isOwner(existing());
+    }
+
+    // Textbook Folder Validation
+    function isValidTextbookFolder(data) {
+      return data.title is string && data.title.size() > 0 && data.title.size() <= 256 &&
+             data.subject is string && data.subject.size() <= 128 &&
+             data.classLevel is string && data.classLevel.size() <= 128 &&
+             data.userId == request.auth.uid &&
+             data.createdAt is timestamp &&
+             data.updatedAt is timestamp &&
+             (!('language' in data) || data.language is string) &&
+             (!('coverColor' in data) || data.coverColor is string) &&
+             (!('chapters' in data) || data.chapters is string);
+    }
+
+    match /textbook_folders/{folderId} {
+      allow get: if isOwner(existing());
+      allow list: if isSignedIn() && existing().userId == request.auth.uid;
+      allow create: if isSignedIn() && isValidTextbookFolder(incoming()) && isValidId(folderId) && incoming().createdAt == request.time;
+      allow update: if isOwner(existing()) && isValidTextbookFolder(incoming()) &&
+                    incoming().userId == existing().userId &&
+                    incoming().createdAt == existing().createdAt &&
+                    incoming().updatedAt == request.time &&
+                    incoming().diff(existing()).affectedKeys().hasOnly(['title', 'subject', 'classLevel', 'language', 'coverColor', 'chapters', 'updatedAt']);
+      allow delete: if isOwner(existing());
+    }
+  }
+}

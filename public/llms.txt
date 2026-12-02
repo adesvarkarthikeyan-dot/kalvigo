@@ -1,0 +1,19 @@
+# KalviGo
+
+> KalviGo is an AI-powered adaptive learning and educational workspace designed for students, teachers, and scholars. It provides personalized 24/7 AI tutoring, automated flashcards, rich study notes with summarization, syllabus-aligned smart planning, and interactive assessments across 70+ languages.
+
+## Overview & Architecture
+KalviGo operates as a Progressive Web Application with responsive web access and dedicated educator management tools. It offers secure authentication via Google OAuth, Student Keys, Teacher Classroom Keys, and Email credentials, synced in real-time with curriculum standards.
+
+## Key Learning Modules
+- [AI Tutor](https://kalvigo.com/#tutor): 24/7 conversational multi-modal AI tutor for concept explanations, problem-solving, and step-by-step guidance.
+- [Smart Planner](https://kalvigo.com/#planner): Intelligent study timetable generator and exam revision scheduler with automated pacing.
+- [Flashcards](https://kalvigo.com/#flashcards): Spaced-repetition flashcards with AI quiz conversion and active recall drills.
+- [Notes & Summarizer](https://kalvigo.com/#notes): Markdown note-taking workspace with instant AI summaries, audio dictation, and mindmaps.
+- [Quizzes & Practice](https://kalvigo.com/#quiz): Syllabus-based MCQ generator with instant scoring, hints, and explanatory feedback.
+- [Digital Library](https://kalvigo.com/#library): Textbook catalogue, curriculum chapters, NCERT/State board resources, and admin file attachments.
+- [Focus Chamber](https://kalvigo.com/#focus): Pomodoro study timer with ambient soundscapes and distraction blocker.
+
+## Technical Specifications
+- [Web Application Manifest](https://kalvigo.com/manifest.json): PWA configuration and standalone app specifications.
+- [Security Spec](https://kalvigo.com/security_spec.md): Data privacy and access control specifications.

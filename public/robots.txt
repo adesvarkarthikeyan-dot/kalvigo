@@ -1,0 +1,12 @@
+# Robots.txt for KalviGo (https://kalvigo.com)
+User-agent: *
+Allow: /
+Allow: /logo.jpg
+Allow: /favicon.ico
+Allow: /manifest.json
+Allow: /llms.txt
+Allow: /llms-full.txt
+Disallow: /api/
+
+# Sitemaps
+Sitemap: https://kalvigo.com/sitemap.xml

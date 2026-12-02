@@ -1,0 +1,30 @@
+# KalviGo Full Documentation
+
+> Complete architecture, modules, and API capabilities of KalviGo AI Learning Platform.
+
+## Core Modules & Capabilities
+
+### 1. AI Study Tutor
+- Natural language questions across Science, Mathematics, Social Studies, and Languages.
+- Step-by-step problem breakdown with pedagogical hints before full solution.
+- Multi-lingual translation supporting over 70 world and regional Indian languages.
+- Link: [Tutor Workspace](https://kalvigo.com/#tutor)
+
+### 2. Smart Planner & Revision Engine
+- Automatically constructs spaced-repetition schedules from syllabi.
+- Workload balancing, exam milestones, and daily revision checklists.
+- Link: [Planner Workspace](https://kalvigo.com/#planner)
+
+### 3. Flashcards & Quizzes
+- Auto-extracts flashcard decks from user notes or textbook chapters.
+- Customizable multiple-choice quizzes with timer, explanations, and score tracking.
+- Link: [Quiz Workspace](https://kalvigo.com/#quiz)
+
+### 4. Interactive Library & Textbook Catalogue
+- Direct access to Class 6 through 12 state board and central textbooks.
+- Chapter summaries, formulas, and key concept highlights.
+- Link: [Library Catalogue](https://kalvigo.com/#library)
+
+## References
+- [Primary Documentation](https://kalvigo.com/llms.txt)
+- [PWA Configuration](https://kalvigo.com/manifest.json)

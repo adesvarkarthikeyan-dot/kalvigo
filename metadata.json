@@ -1,0 +1,8 @@
+{
+  "name": "KalviGo",
+  "description": "An all-in-one smart AI learning and study platform with multi-language support, AI quiz and flashcard generation, textbook catalogue, task management, focus tools, and dedicated Gmail support (thekalvi.go@gmail.com).",
+  "requestFramePermissions": ["microphone", "camera"],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

@@ -1,0 +1,129 @@
+{
+  "entities": {
+    "Task": {
+      "title": "Task",
+      "description": "A student assignment or todo item",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "description": "Title of the task" },
+        "description": { "type": "string", "description": "Detailed description" },
+        "status": { "type": "string", "enum": ["todo", "in-progress", "done"] },
+        "dueDate": { "type": "string", "format": "date-time" },
+        "userId": { "type": "string", "description": "UID of the owner" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "status", "userId", "createdAt", "updatedAt"]
+    },
+    "Note": {
+      "title": "Note",
+      "description": "A study note or lecture summary",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "content": { "type": "string" },
+        "summary": { "type": "string" },
+        "userId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "content", "userId", "createdAt", "updatedAt"]
+    },
+    "Resource": {
+      "title": "Resource",
+      "description": "Saved study material or links",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "url": { "type": "string" },
+        "category": { "type": "string" },
+        "userId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "url", "userId", "createdAt"]
+    },
+    "LibraryItem": {
+      "title": "LibraryItem",
+      "description": "A study document, transcript, or academic paper in the library",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "type": { "type": "string" },
+        "size": { "type": "number" },
+        "category": { "type": "string" },
+        "content": { "type": "string" },
+        "userId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "type", "size", "category", "userId", "createdAt"]
+    },
+    "QuizAttempt": {
+      "title": "QuizAttempt",
+      "description": "A student's graded quiz attempt booklet",
+      "type": "object",
+      "properties": {
+        "quizTitle": { "type": "string" },
+        "score": { "type": "number" },
+        "total": { "type": "number" },
+        "difficulty": { "type": "string" },
+        "type": { "type": "string" },
+        "studentName": { "type": "string" },
+        "examinerName": { "type": "string" },
+        "courseName": { "type": "string" },
+        "instructions": { "type": "string" },
+        "timeLimit": { "type": "number" },
+        "timeElapsed": { "type": "number" },
+        "userAnswers": { "type": "string" },
+        "gradingResults": { "type": "string" },
+        "studySheet": { "type": "string" },
+        "questionsSerialized": { "type": "string" },
+        "userId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["quizTitle", "score", "total", "difficulty", "type", "studentName", "userId", "createdAt"]
+    },
+    "TextbookFolder": {
+      "title": "TextbookFolder",
+      "description": "Custom organizer folder for textbooks, uploaded chapter files, and YouTube video links",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "subject": { "type": "string" },
+        "classLevel": { "type": "string" },
+        "language": { "type": "string" },
+        "coverColor": { "type": "string" },
+        "chapters": { "type": "string" },
+        "userId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["title", "subject", "classLevel", "userId", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/tasks/{taskId}": {
+      "schema": "Task",
+      "description": "User tasks and assignments"
+    },
+    "/notes/{noteId}": {
+      "schema": "Note",
+      "description": "User study notes"
+    },
+    "/resources/{resourceId}": {
+      "schema": "Resource",
+      "description": "User saved resources"
+    },
+    "/library/{itemId}": {
+      "schema": "LibraryItem",
+      "description": "User custom document library"
+    },
+    "/quiz_attempts/{attemptId}": {
+      "schema": "QuizAttempt",
+      "description": "User graded quiz booklets"
+    },
+    "/textbook_folders/{folderId}": {
+      "schema": "TextbookFolder",
+      "description": "User textbook folders with chapters, uploads, and saved YouTube videos"
+    }
+  }
+}
