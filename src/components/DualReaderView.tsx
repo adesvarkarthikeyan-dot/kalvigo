@@ -16,7 +16,7 @@ import {
   Maximize2,
   Split
 } from 'lucide-react';
-import { cn } from '../lib/utils';
+import { cn, safeFetchJSON } from '../lib/utils';
 import { useLanguage } from '../lib/LanguageContext';
 import { initialTextbooks } from '../lib/textbookCatalogue';
 
@@ -36,6 +36,7 @@ export default function DualReaderView() {
 
   const [splitRatio, setSplitRatio] = useState<'50-50' | '60-40' | '40-60'>('50-50');
   const [isSynthesizing, setIsSynthesizing] = useState(false);
+  const [synthesisError, setSynthesisError] = useState<string | null>(null);
   const [copiedStatus, setCopiedStatus] = useState(false);
 
   const currentBook = initialTextbooks[selectedBookIndex] || initialTextbooks[0];
@@ -63,9 +64,10 @@ export default function DualReaderView() {
   const handleSynthesize = async (mode: 'synthesize' | 'compare' | 'extract-cues') => {
     if (!sourceContent.trim()) return;
     setIsSynthesizing(true);
+    setSynthesisError(null);
 
     try {
-      const res = await fetch('/api/dual/synthesize', {
+      const data = await safeFetchJSON('/api/dual/synthesize', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -76,14 +78,13 @@ export default function DualReaderView() {
         })
       });
 
-      if (!res.ok) throw new Error("Synthesis failed");
-      const data = await res.json();
       if (data.synthesis) {
         const appended = `\n\n## 📝 AI Synthesis (${mode === 'compare' ? 'Cross-Check Audit' : 'Distilled Takeaway'})\n\n${data.synthesis}\n`;
         handleSaveNotes(workingNotes + appended);
       }
-    } catch (e) {
+    } catch (e: any) {
       console.error(e);
+      setSynthesisError(e?.message || "Failed to synthesize content. Please check your connection and try again.");
     } finally {
       setIsSynthesizing(false);
     }
@@ -315,6 +316,12 @@ export default function DualReaderView() {
               </button>
             </div>
           </div>
+
+          {synthesisError && (
+            <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-800">
+              {synthesisError}
+            </div>
+          )}
 
           {/* Editable Working Notes Canvas */}
           <textarea

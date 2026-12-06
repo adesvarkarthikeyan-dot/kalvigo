@@ -41,6 +41,8 @@ jobs:
         run: npm install
 
       - name: Build web assets
+        env:
+          VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL || secrets.VITE_API_BASE_URL || 'https://ais-pre-cpe472qidxsbwzwgxkygmj-328685340986.asia-southeast1.run.app' }}
         run: npx vite build
 
       - name: Configure Capacitor & Android project

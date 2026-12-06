@@ -5,14 +5,50 @@ export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
+const DEFAULT_NATIVE_API_BASE_URL = 'https://ais-pre-cpe472qidxsbwzwgxkygmj-328685340986.asia-southeast1.run.app';
+
+export function isNativeCapacitorApp(): boolean {
+  if (typeof window === 'undefined') return false;
+  const cap = (window as any).Capacitor;
+  if (cap && typeof cap.isNativePlatform === 'function') {
+    return Boolean(cap.isNativePlatform());
+  }
+  return (
+    window.location.protocol === 'capacitor:' ||
+    window.location.protocol === 'ionic:' ||
+    (window.location.hostname === 'localhost' && !window.location.port)
+  );
+}
+
+export function getApiBaseUrl(): string {
+  const configured = (import.meta.env.VITE_API_BASE_URL || '').trim().replace(/\/+$/, '');
+  if (configured) {
+    return configured;
+  }
+  if (isNativeCapacitorApp()) {
+    return DEFAULT_NATIVE_API_BASE_URL;
+  }
+  return '';
+}
+
+export function getApiUrl(path: string): string {
+  if (/^https?:\/\//i.test(path)) {
+    return path;
+  }
+  const normalizedPath = path.startsWith('/') ? path : `/${path}`;
+  const baseUrl = getApiBaseUrl();
+  return baseUrl ? `${baseUrl}${normalizedPath}` : normalizedPath;
+}
+
 export async function safeFetchJSON(url: string, options: RequestInit, maxRetries = 2): Promise<any> {
   let lastError: Error | null = null;
+  const resolvedUrl = getApiUrl(url);
 
   for (let attempt = 0; attempt <= maxRetries; attempt++) {
     try {
       let response: Response;
       try {
-        response = await fetch(url, options);
+        response = await fetch(resolvedUrl, options);
       } catch (netErr: any) {
         if (attempt < maxRetries) {
           await new Promise(res => setTimeout(res, 600 * (attempt + 1)));

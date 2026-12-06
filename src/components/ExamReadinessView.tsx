@@ -20,7 +20,7 @@ import {
   ShieldCheck,
   AlertTriangle
 } from 'lucide-react';
-import { cn } from '../lib/utils';
+import { cn, safeFetchJSON } from '../lib/utils';
 import { useLanguage } from '../lib/LanguageContext';
 
 export type MasteryLevel = 'mastered' | 'proficient' | 'review' | 'unvisited';
@@ -120,6 +120,7 @@ export default function ExamReadinessView() {
 
   const [syllabusInput, setSyllabusInput] = useState('');
   const [isAuditingSyllabus, setIsAuditingSyllabus] = useState(false);
+  const [auditError, setAuditError] = useState<string | null>(null);
   const [showImportModal, setShowImportModal] = useState(false);
   const [filterConfidence, setFilterConfidence] = useState<'all' | MasteryLevel>('all');
 
@@ -180,9 +181,10 @@ export default function ExamReadinessView() {
   const handleAuditSyllabus = async () => {
     if (!syllabusInput.trim()) return;
     setIsAuditingSyllabus(true);
+    setAuditError(null);
 
     try {
-      const res = await fetch('/api/syllabus/audit', {
+      const data = await safeFetchJSON('/api/syllabus/audit', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -191,9 +193,6 @@ export default function ExamReadinessView() {
           targetLanguage: language.name
         })
       });
-
-      if (!res.ok) throw new Error("Failed to audit syllabus");
-      const data = await res.json();
       if (data.topics && data.topics.length > 0) {
         const mapped: AuditTopic[] = data.topics.map((t: any) => ({
           id: t.id || ('topic_' + Math.random()),
@@ -209,8 +208,9 @@ export default function ExamReadinessView() {
         setShowImportModal(false);
         setSyllabusInput('');
       }
-    } catch (e) {
+    } catch (e: any) {
       console.error(e);
+      setAuditError(e?.message || "Failed to audit syllabus. Please check your connection and try again.");
     } finally {
       setIsAuditingSyllabus(false);
     }
@@ -491,6 +491,13 @@ export default function ExamReadinessView() {
               placeholder="Paste course syllabus or topic list here (e.g. Unit 1: Multivariable Calculus, Unit 2: Linear Optimization, Unit 3: Thermodynamics)..."
               className="w-full p-3.5 bg-natural-bg/40 border border-natural-border rounded-2xl text-xs focus:outline-none focus:border-natural-sage text-natural-text"
             />
+
+            {auditError && (
+              <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-800 flex items-start gap-2">
+                <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
+                <span>{auditError}</span>
+              </div>
+            )}
 
             <div className="flex justify-end gap-2 pt-2">
               <button

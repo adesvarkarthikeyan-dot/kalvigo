@@ -16,7 +16,7 @@ import {
   Zap,
   RotateCcw
 } from 'lucide-react';
-import { cn } from '../lib/utils';
+import { cn, safeFetchJSON } from '../lib/utils';
 import { useLanguage } from '../lib/LanguageContext';
 
 interface JargonItem {
@@ -76,7 +76,7 @@ export default function FeynmanView() {
     setError(null);
 
     try {
-      const res = await fetch('/api/feynman/analyze', {
+      const data = await safeFetchJSON('/api/feynman/analyze', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -86,12 +86,6 @@ export default function FeynmanView() {
           targetLanguage: language.name
         })
       });
-
-      if (!res.ok) {
-        throw new Error(`Analysis failed (${res.statusText})`);
-      }
-
-      const data = await res.json();
       setAnalysis(data);
       setActiveTab('feedback');
     } catch (err: any) {

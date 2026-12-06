@@ -3,17 +3,16 @@ import {createRoot} from 'react-dom/client';
 import App from './App.tsx';
 import './index.css';
 
-// Register Service Worker for PWA installability
-if ('serviceWorker' in navigator && process.env.NODE_ENV === 'production') {
+import { isNativeCapacitorApp } from './lib/utils';
+
+// Register Service Worker for PWA installability on web only
+if ('serviceWorker' in navigator && !isNativeCapacitorApp()) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('/sw.js').catch((err) => {
-      console.warn('SW registration skipped or failed:', err);
+      if (process.env.NODE_ENV === 'production') {
+        console.warn('SW registration skipped or failed:', err);
+      }
     });
-  });
-} else if ('serviceWorker' in navigator) {
-  // Register in dev as well to enable PWA install prompt in browser
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/sw.js').catch(() => {});
   });
 }
 

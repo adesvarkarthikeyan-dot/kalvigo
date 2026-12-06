@@ -17,7 +17,7 @@ import {
   TrendingUp,
   Cpu
 } from 'lucide-react';
-import { cn } from '../lib/utils';
+import { cn, safeFetchJSON } from '../lib/utils';
 import { useLanguage } from '../lib/LanguageContext';
 
 interface VariableDetail {
@@ -185,7 +185,7 @@ export default function StemWorkbenchView() {
     setAnalysisError(null);
 
     try {
-      const res = await fetch('/api/stem/explain-formula', {
+      const data = await safeFetchJSON('/api/stem/explain-formula', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -194,9 +194,6 @@ export default function StemWorkbenchView() {
           targetLanguage: language.name
         })
       });
-
-      if (!res.ok) throw new Error(`API error: ${res.statusText}`);
-      const data = await res.json();
       setFormulaAnalysis(data);
     } catch (err: any) {
       console.error("Formula explain error:", err);
@@ -340,6 +337,12 @@ export default function StemWorkbenchView() {
                 </>
               )}
             </button>
+
+            {analysisError && (
+              <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-800">
+                {analysisError}
+              </div>
+            )}
           </div>
 
           {/* AI Formula Deconstruction Result */}

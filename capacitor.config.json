@@ -1,0 +1,14 @@
+{
+  "appId": "com.kalvigo.app",
+  "appName": "KalviGo",
+  "webDir": "dist",
+  "server": {
+    "androidScheme": "https",
+    "allowNavigation": [
+      "ais-pre-cpe472qidxsbwzwgxkygmj-328685340986.asia-southeast1.run.app",
+      "*.run.app",
+      "*.firebaseapp.com",
+      "*.googleapis.com"
+    ]
+  }
+}

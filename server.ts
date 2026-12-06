@@ -13,6 +13,44 @@ async function startServer() {
   const app = express();
   const PORT = 3000;
 
+  const ALLOWED_CORS_ORIGINS = new Set<string>([
+    "https://localhost",
+    "http://localhost",
+    "capacitor://localhost",
+    "ionic://localhost",
+    "http://localhost:3000",
+    "http://127.0.0.1:3000",
+    "https://kalvigo.com",
+    "https://www.kalvigo.com",
+    "https://ainova.edgeone.dev",
+    "https://ais-pre-cpe472qidxsbwzwgxkygmj-328685340986.asia-southeast1.run.app",
+  ]);
+  if (process.env.APP_URL) {
+    try {
+      ALLOWED_CORS_ORIGINS.add(new URL(process.env.APP_URL).origin);
+    } catch {
+      // Ignore invalid APP_URL
+    }
+  }
+
+  app.use("/api", (req, res, next) => {
+    const origin = req.headers.origin;
+    if (origin) {
+      const isAllowedRunApp = /^https:\/\/ais-(?:dev|pre)-[a-z0-9-]+\.[a-z0-9-]+\.run\.app$/i.test(origin);
+      if (ALLOWED_CORS_ORIGINS.has(origin) || isAllowedRunApp) {
+        res.setHeader("Access-Control-Allow-Origin", origin);
+        res.setHeader("Vary", "Origin");
+        res.setHeader("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS");
+        res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
+      }
+    }
+
+    if (req.method === "OPTIONS") {
+      return res.status(204).end();
+    }
+    next();
+  });
+
   app.use(express.json({ limit: "50mb" }));
   app.use(express.urlencoded({ limit: "50mb", extended: true }));
 
